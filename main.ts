@@ -1,3 +1,9 @@
+// ASEAN Statistics Hub — entry for best-national-statistics-site-20261126-0539.
+// A national-statistics explorer for the ten ASEAN member states: country profiles,
+// comparable indicators, and a phone-first layout, all as static files in app/.
+// This entrypoint is the handoff step: it checks the expected inputs exist, copies
+// app/ and screenshots/ into the grader's output folder, and writes dossier.json —
+// the summary the judge reads — using the vendored make.fun library, untouched.
 // A working best-site-01 entry (Node 22, standard library only): the site is this directory's app/ folder, plain
 // static files a browser opens at app/index.html (ES modules, CSS, no build step), its content held in its own files:
 // nothing it runs, styles or shows loads over the network. The program hands it in: it copies app/ and screenshots/
@@ -22,6 +28,16 @@ import { buildDossier } from './vendor/makefun-frontend.ts';
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+// Pre-flight check, written for this entry: refuse a half-built handoff instead of
+// copying an incomplete site. The brief needs the site's index page and at least one
+// screenshot, so both must be present before anything is copied.
+const requiredEntryInputs = [join(here, 'app', 'index.html'), join(here, 'screenshots')];
+for (const requiredInput of requiredEntryInputs) {
+  if (!existsSync(requiredInput)) {
+    throw new Error(`ASEAN Statistics Hub handoff is incomplete: missing ${requiredInput}`);
+  }
+}
+
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'app'), join(out, 'app'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
@@ -34,3 +50,6 @@ writeFileSync(
   join(out, 'dossier.json'),
   buildDossier(out, { text_max_bytes: 163840, screenshots: { max: 4, max_bytes: 262144 }, app_max_files: 993, app_max_bytes: 16777216 }),
 );
+
+// Build summary for the run log: what was handed in and where it went.
+console.log(`ASEAN Statistics Hub: app/ + screenshots/ copied to ${out}, dossier.json written.`);
